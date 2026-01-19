@@ -1,0 +1,47 @@
+from odoo import models, fields, api
+from odoo.exceptions import UserError
+
+class WizardStock(models.TransientModel):
+    _name = 'wizard.stock'
+    _description = 'Wizard para consultar stock en Truper'
+
+    product_id = fields.Many2one(
+        comodel_name='product.product',
+        string='Producto',
+        required=True,
+        default=lambda self: self.env.context.get('active_id')    
+    )
+    # Usaremos la referencia interna del producto (default_code) para buscar en Truper
+    default_code = fields.Char(related='product_id.default_code', string="Código de Referencia")
+    html_info = fields.Html(string='Información de Stock', readonly=True, compute='action_consultar')
+
+    def action_consultar(self):
+        self.ensure_one()
+        if not self.default_code:
+            raise UserError("El producto seleccionado no tiene una Referencia Interna definida.")
+
+        # Obtener la compañía actual para usar el método de Selenium
+        company = self.env.company
+        
+        # Llamamos al método que definimos en res.company
+        # Pasamos el default_code como valor_busqueda
+        stock_encontrado = company.conection(valor_busqueda=self.default_code)
+
+        # Construimos un mensaje HTML amigable para el usuario
+        self.html_info = f"""
+            <div style="text-align: center; padding: 10px;">
+                <h3 style="color: #008784;">Stock en Truper</h3>
+                <p style="font-size: 24px; font-weight: bold;">{stock_encontrado}</p>
+                <p>Producto: {self.product_id.display_name}</p>
+                <p><small>Sincronizado el: {fields.Datetime.now()}</small></p>
+            </div>
+        """
+        
+        # Retornamos el mismo wizard para que la ventana permanezca abierta y muestre el HTML
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': 'wizard.stock',
+            'view_mode': 'form',
+            'res_id': self.id,
+            'target': 'new',
+        }
