@@ -19,7 +19,7 @@ class Company(models.Model):
             raise UserError("Debe configurar URL, usuario y contraseña")
 
         try:
-            stock = get_truper_stock(
+            stock = update_stock.get_truper_stock(
                 self.url_web,
                 self.user_web,
                 self.password_web,

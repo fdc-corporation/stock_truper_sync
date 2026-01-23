@@ -26,15 +26,30 @@ class WizardStock(models.TransientModel):
         # Llamamos al método que definimos en res.company
         # Pasamos el default_code como valor_busqueda
         stock_encontrado = company.conection(valor_busqueda=self.default_code)
-
+        stock_fisico = self.product_id.qty_available
         # Construimos un mensaje HTML amigable para el usuario
         self.html_info = f"""
-            <div style="text-align: center; padding: 10px;">
-                <h3 style="color: #008784;">Stock en Truper</h3>
-                <p style="font-size: 24px; font-weight: bold;">{stock_encontrado}</p>
-                <p>Producto: {self.product_id.display_name}</p>
-                <p><small>Sincronizado el: {fields.Datetime.now()}</small></p>
+        <div style="padding: 10px;">
+            <div style="display: flex; justify-content: space-between; gap: 20px;">
+
+                <!-- Columna Truper -->
+                <div style="flex: 1; text-align: center; border-right: 1px solid #ddd;">
+                    <h3 style="color: #008784;">Stock en Truper</h3>
+                    <p style="font-size: 26px; font-weight: bold;">{stock_encontrado}</p>
+                    <p style="font-size: 13px;">Producto: {self.product_id.display_name}</p>
+                    <p style="font-size: 11px; color: #666;">
+                        Sincronizado el: {fields.Datetime.now()}
+                    </p>
+                </div>
+
+                <!-- Columna FDCCORP -->
+                <div style="flex: 1; text-align: center;">
+                    <h3 style="color: #008784;">Stock en FDCCORP</h3>
+                    <p style="font-size: 26px; font-weight: bold;">{stock_fisico}</p>
+                </div>
+
             </div>
+        </div>
         """
         
         # Retornamos el mismo wizard para que la ventana permanezca abierta y muestre el HTML
